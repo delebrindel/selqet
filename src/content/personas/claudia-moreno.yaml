@@ -1,0 +1,7 @@
+nombre: Claudia Yarely Moreno Borchardt
+nombreArtistico: Claudia
+nombreRevisado: true
+orden: 5
+participaciones:
+  - { obra: septem, rol: Interpretación }
+retrato: { ref: 'ignis:8946', alt: 'Claudia con un velo rojo en el aire frente al telón' }

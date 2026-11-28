@@ -1,0 +1,7 @@
+nombre: Brenda Cristina Santacruz Galvez
+nombreArtistico: Brenda
+nombreRevisado: true
+orden: 9
+participaciones:
+  - { obra: septem, rol: Interpretación }
+retrato: { ref: 'funcion:005-brenda', alt: 'Brenda en escena con cinturón de cadenas y los brazos en alto' }

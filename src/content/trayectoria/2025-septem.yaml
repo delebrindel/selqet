@@ -1,0 +1,13 @@
+estado: publicado
+anio: 2025
+mes: 9
+fecha: Septiembre de 2025
+titulo: Septem en Hermosillo
+tipo: temporada
+lugar: 'Kiosco del Arte Pitic y Teatro Íntimo Xicoténcatl Gutiérrez, Casa de la Cultura de Sonora. Hermosillo, Sonora'
+texto: Temporada anunciada por Ignis Dance Studio en el Kiosco del Arte Pitic y el Teatro Íntimo Xicoténcatl Gutiérrez.
+creditoOriginal: Ignis Dance Studio
+obra: septem
+material:
+  - { titulo: 'Cartelera ISC, 1 al 7 de septiembre (PDF)', url: 'https://isc.sonora.gob.mx/media/attachments/2025/09/01/1-7-sept-isc-cartelera.pdf' }
+  - { titulo: 'Cartelera ISC, 8 al 14 de septiembre (PDF)', url: 'https://isc.sonora.gob.mx/media/attachments/2025/09/09/8-14-sept-isc-cartelera_compressed.pdf' }

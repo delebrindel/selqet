@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import Video from '../components/Video.astro';
+import Borrador from '../components/Borrador.astro';
+import { videos } from '../lib/contenido';
+import { config, PREVIEW } from '../config';
+
+const selqet = await videos('selqet');
+const ignis = await videos('ignis');
+const archivo = await videos('archivo');
+const detalle = (v: (typeof archivo)[number]) => [v.data.anio, v.data.autor && `publicado por ${v.data.autor}`].filter(Boolean).join(', ');
+// El bloque de Selqet aparece en público solo cuando hay un video validado atribuible a la compañía
+const mostrarSelqet = PREVIEW || selqet.length > 0;
+---
+<Base title="Videos | Selqet" description="Funciones, piezas de repertorio y registros del proceso de trabajo de Selqet e Ignis Dance Studio.">
+  <section class="wrap cabeza">
+    <h1>Videos</h1>
+    <p class="bajada">Funciones, piezas de repertorio y registros del proceso de trabajo de Selqet e Ignis Dance Studio.</p>
+  </section>
+
+  {mostrarSelqet && (
+    <section class="bloque" aria-labelledby="b-selqet">
+      <div class="wrap">
+        <header class="bloque-cabeza">
+          <div>
+            <h2 id="b-selqet">Selqet</h2>
+            <p class="tenue">Material de escena de la compañía, obras y colaboraciones.</p>
+          </div>
+          {config.canales.selqet.confirmado && <a class="boton boton--linea" href={config.canales.selqet.url} rel="noopener">Ver canal de Selqet en YouTube</a>}
+        </header>
+        {selqet.length > 0
+          ? <div class="rejilla">{selqet.map((v) => <Video id={v.data.youtubeId} titulo={v.data.titulo} detalle={detalle(v)} embebible={v.data.embebible} />)}</div>
+          : <Borrador titulo="Reproductor pendiente" notas={[
+              `URL del canal configurable en src/config.ts (actual: ${config.canales.selqet.url}, sin confirmar).`,
+              'Este bloque aparece en el sitio público cuando haya un video atribuible a la compañía con validado: true.',
+            ]} />}
+      </div>
+    </section>
+  )}
+
+  <section class="bloque" aria-labelledby="b-ignis">
+    <div class="wrap">
+      <header class="bloque-cabeza">
+        <div>
+          <h2 id="b-ignis">Ignis Dance Studio</h2>
+          <p class="tenue">Muestras y registros del estudio de formación del que surge Selqet.</p>
+        </div>
+        <a class="boton boton--linea" href={config.canales.ignis.url} rel="noopener">Ver canal de Ignis en YouTube</a>
+      </header>
+      {ignis.length > 0 && (
+        <div class="rejilla">
+          {ignis.map((v) => (
+            <div>
+              {!v.data.validado && <span class="etiqueta-borrador">Por validar</span>}
+              <Video id={v.data.youtubeId} titulo={v.data.titulo} detalle={detalle(v)} embebible={v.data.embebible} />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  {archivo.length > 0 && (
+    <section class="bloque" aria-labelledby="b-archivo">
+      <div class="wrap">
+        <header class="bloque-cabeza">
+          <div>
+            <h2 id="b-archivo">Archivo audiovisual</h2>
+            <p class="tenue">Antecedentes artísticos del grupo.</p>
+          </div>
+        </header>
+        <div class="rejilla">
+          {archivo.map((v) => <Video id={v.data.youtubeId} titulo={`${v.data.titulo}${v.data.anio ? `, ${v.data.anio}` : ''}`} detalle={v.data.autor && `Publicado por ${v.data.autor}`} embebible={v.data.embebible} />)}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .bloque { border-top: 1px solid var(--linea); padding-block: var(--esp-seccion); }
+  .bloque:nth-of-type(even) { background: var(--carbon-2); }
+  .bloque-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--esp-texto); margin-bottom: var(--esp-bloque); }
+  .bloque-cabeza p { margin: .6rem 0 0; }
+  .rejilla { display: grid; gap: var(--esp-bloque) 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); }
+  .rejilla + :global(.borrador) { margin-top: var(--esp-bloque); }
+  .rejilla .etiqueta-borrador { margin-bottom: .5rem; }
+</style>

@@ -1,0 +1,7 @@
+nombre: Rosa Martha Silva Moreno
+nombreArtistico: Martha
+nombreRevisado: true
+orden: 8
+participaciones:
+  - { obra: septem, rol: Interpretación }
+retrato: { ref: 'ignis:9081', alt: 'Rosa Martha de perfil con sombrero y falda de flecos blancos' }

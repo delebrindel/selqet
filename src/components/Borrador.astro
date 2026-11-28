@@ -1,0 +1,13 @@
+---
+// Nota visible solo en la vista previa.
+import { PREVIEW } from '../config';
+interface Props { titulo?: string; notas?: string[] }
+const { titulo = 'Pendiente', notas = [] } = Astro.props;
+---
+{PREVIEW && (
+  <aside class="borrador">
+    <strong>{titulo}</strong>
+    {notas.length > 0 && <ul>{notas.map((n) => <li>{n}</li>)}</ul>}
+    <slot />
+  </aside>
+)}

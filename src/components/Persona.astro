@@ -1,0 +1,39 @@
+---
+// Ficha de una persona: retrato, nombre, rol, semblanza y enlace a la obra.
+import { foto } from '../data/fotos';
+import { PREVIEW } from '../config';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { persona: CollectionEntry<'personas'>; nombre: string; rol?: string; obra?: { id: string; titulo: string }; sinSemblanza?: boolean }
+const { persona, nombre, rol, obra, sinSemblanza = false } = Astro.props;
+const d = persona.data;
+const r = d.retrato && foto(d.retrato.ref);
+const retratoVisible = r && (PREVIEW || (r.credito && !d.retratoPorConfirmar));
+---
+<li class="persona">
+  {retratoVisible ? (
+    <figure>
+      <img src={r.src} srcset={r.srcset} sizes="(min-width: 900px) 22vw, 50vw" alt={d.retrato!.alt} loading="lazy" decoding="async" />
+      {d.retratoPorConfirmar && <span class="etiqueta-borrador marca">Retrato por confirmar</span>}
+      {r.credito && <figcaption class="credito-hover">Foto: {r.credito}</figcaption>}
+    </figure>
+  ) : PREVIEW ? (
+    <div class="sin-retrato"><span>Retrato pendiente</span></div>
+  ) : null}
+  <h3>{nombre}</h3>
+  {rol && <p class="rol">{rol}</p>}
+  {!sinSemblanza && (d.semblanza ? <p class="semblanza">{d.semblanza}</p> : PREVIEW && !d.compania && <p class="semblanza pendiente">Semblanza pendiente.</p>)}
+  {obra && <a class="obra-link" href={`/repertorio/${obra.id}/`}>{obra.titulo}</a>}
+</li>
+
+<style>
+  .persona figure { margin: 0 0 1rem; position: relative; }
+  .persona img, .sin-retrato { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; object-position: 50% 20%; background: var(--carbon-2); }
+  .sin-retrato { display: grid; place-items: center; border: 1px dashed rgba(211, 149, 104, .55); color: var(--marfil-2); font-size: var(--s-1); margin-bottom: 1rem; }
+  .marca { position: absolute; left: .5rem; top: .5rem; }
+  .persona h3 { font-size: 1.35rem; margin-bottom: .2rem; }
+  .rol { color: var(--cobre-claro); font-size: var(--s-1); margin-bottom: .5rem; }
+  .semblanza { font-size: var(--s-1); color: var(--marfil-2); }
+  .pendiente { font-style: italic; }
+  .obra-link { font-size: var(--s-1); }
+</style>

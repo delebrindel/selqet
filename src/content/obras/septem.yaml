@@ -1,0 +1,102 @@
+estado: publicado
+orden: 1
+titulo: Septem
+bajada: Nueve números sobre cómo respondemos a distintos trances.
+destacada: true
+
+# Texto de la obra destacada en el inicio
+resumenInicio: >-
+  ¿Cómo cambia un gesto cuando se hace a solas, de cerca o a distancia? En nueve números,
+  Septem explora cómo reunimos fuerza, cómo respondemos a la cercanía y la separación, y cómo
+  atravesamos el cambio hasta encontrar la calma.
+
+# Texto de la tarjeta en Repertorio
+descripcionCorta: >-
+  Nueve números exploran la fuerza, la distancia, la cercanía y otras formas de responder al cambio.
+
+sinopsis: >-
+  A lo largo de nueve números, Septem explora cómo respondemos a distintos trances: cómo reunimos
+  fuerza, qué reacciones despierta la distancia y cómo atravesamos el cambio hasta encontrar la calma.
+  La danza da forma a esas respuestas a través del gesto, el ritmo y la pausa.
+
+proceso: >-
+  Septem nació de laboratorios de movimiento guiados por siete estados: fuerza interna, transmutación,
+  cercanía, distancia, visceralidad, calma y trascendencia. De ahí toma su nombre. El montaje reúne
+  danza árabe fusión, influencias de danzas egipcias y elementos de fusión tribal. El zār es una de sus
+  referencias rituales.
+
+estados: [Fuerza interna, Transmutación, Cercanía, Distancia, Visceralidad, Calma, Trascendencia]
+
+fichaBreve:
+  genero: Danza fusión
+  duracion: 34 min 25 s de duración estimada
+  publico: Público a partir de 13 años
+
+ficha:
+  - { etiqueta: Compañía, valor: Selqet }
+  - { etiqueta: Origen, valor: 'Hermosillo, Sonora' }
+  - { etiqueta: Formato, valor: 'Danza fusión, nueve números' }
+  - { etiqueta: Duración estimada, valor: 34 min 25 s }
+  - { etiqueta: Público, valor: A partir de 13 años }
+  - { etiqueta: Creación coreográfica, valor: Nisse Cuéllar y Norma Beatriz Salguero Castro }
+  - { etiqueta: Fotografía, valor: Cristóbal Israel Torres Melgoza }
+  - { etiqueta: Producción, valor: Jesus Gutierrez Córdova }
+
+# Elenco: IDs de src/content/personas. Se muestra en público solo con `revisado: true`.
+elenco:
+  titulo: Elenco de Septem
+  revisado: true
+  personas:
+    - nisse-cuellar
+    - norma-salguero
+    - martin-millanes
+    - inna
+    - claudia-moreno
+    - abigail-jorquera
+    - anayansi-garcia
+    - rosa-martha-silva
+    - brenda-santacruz
+
+temporadas:
+  - anio: 2025
+    texto: >-
+      La temporada de Septem se presentó bajo el nombre de Ignis Dance Studio en Hermosillo. Las
+      funciones del 6 y 20 de septiembre se anunciaron en el Kiosco del Arte Pitic. El cartel del
+      13 de septiembre identifica el Teatro Íntimo Xicoténcatl Gutiérrez, en la Casa de la Cultura de Sonora.
+    fuentes:
+      - titulo: 'Cartelera del Instituto Sonorense de Cultura, 1 al 7 de septiembre de 2025 (PDF)'
+        url: https://isc.sonora.gob.mx/media/attachments/2025/09/01/1-7-sept-isc-cartelera.pdf
+      - titulo: 'Cartelera del Instituto Sonorense de Cultura, 8 al 14 de septiembre de 2025 (PDF)'
+        url: https://isc.sonora.gob.mx/media/attachments/2025/09/09/8-14-sept-isc-cartelera_compressed.pdf
+
+portada: { ref: 'funcion:008-grupal', alt: 'El elenco de Septem en escena con los brazos en alto bajo luz violeta' }
+
+portadaInicio: { ref: 'ignis:9004', alt: 'El elenco de Septem en pose grupal con espadas sobre el escenario' }
+
+galeria:
+  - { ref: 'funcion:020-norma-inna-pau', alt: 'Tres intérpretes alineadas forman una figura de muchos brazos' }
+  - { ref: 'funcion:014-norma', alt: 'Intérprete con falda de flecos en un giro' }
+  - { ref: 'funcion:024-annayansi-manos', alt: 'Intérprete al centro con varios brazos detrás formando un abanico' }
+  - { ref: 'funcion:005-brenda', alt: 'Intérprete con cinturón de cadenas en pose de brazos arriba' }
+  - { ref: 'funcion:023-inna-pau-norma', alt: 'Tres intérpretes en línea con los brazos abiertos' }
+  - { ref: 'funcion:009-nadia', alt: 'Intérprete con falda roja y brazos extendidos bajo luz azul' }
+  - { ref: 'funcion:017-norma', alt: 'Intérprete con falda de flecos en una pose de torsión' }
+  - { ref: 'funcion:010-claudia', alt: 'Intérprete con un velo naranja en movimiento' }
+  - { ref: 'funcion:027-nadia', alt: 'Intérprete con falda magenta en movimiento' }
+  - { ref: 'funcion:018-pau', alt: 'Intérprete con los brazos en alto y luz verde' }
+  - { ref: 'funcion:012-grupal', alt: 'Tres intérpretes en escena con los brazos extendidos' }
+  - { ref: 'funcion:029-claudia', alt: 'Intérprete con top asimétrico y luz verde' }
+  - { ref: 'funcion:016-norma', alt: 'Intérprete de rodillas con las manos al piso bajo luz violeta' }
+
+# Video de la obra (ID de YouTube validado). Vacío = espacio reservado en la vista previa.
+videoId: '_0h_gkEmYJs'
+# Ruta o URL del dossier en PDF. Vacío = el botón no aparece.
+dossierPdf: ''
+
+
+notasBorrador: []
+
+
+seo:
+  title: 'Septem | Selqet'
+  description: 'Septem, obra de danza fusión de Selqet: nueve números sobre cómo respondemos a distintos trances. 34 min 25 s, público a partir de 13 años.'

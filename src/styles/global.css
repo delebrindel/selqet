@@ -1,0 +1,125 @@
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/hanken-grotesk/index.css';
+
+:root {
+  /* Carbón, marfil y un cobre discreto */
+  --carbon: #2a2b2e;      /* carbón: gris oscuro con un punto frío para no verse café */
+  --carbon-2: #323337;    /* bandas y pie */
+  --carbon-3: #3b3c41;
+  --carbon-rgb: 42, 43, 46;
+  --marfil: #efe7d8;
+  --marfil-2: #b3b2b0;    /* texto secundario: gris neutro */
+  --cobre: #b9774d;
+  --cobre-claro: #d39568;
+  --linea: rgba(255, 255, 255, .12);
+
+  --serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Escala: cuarta justa (1.333) */
+  --s-1: .875rem;
+  --s0: 1.0625rem;
+  --s1: 1.375rem;
+  --s2: 1.875rem;
+  --s3: clamp(2.25rem, 4.2vw, 3.25rem);
+  --s4: clamp(3rem, 7vw, 5.5rem);
+  --s5: clamp(4.5rem, 14vw, 11rem);
+
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  /* Espacios: una sola escala para todo el sitio */
+  --esp-seccion: clamp(3.5rem, 7vw, 5.5rem);   /* arriba y abajo de cada sección */
+  --esp-bloque: clamp(1.5rem, 3vw, 2.25rem);   /* entre un título de sección y su contenido */
+  --esp-texto: 1rem;                           /* entre párrafos y elementos cercanos */
+  --max: 80rem;
+  --texto: 38rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+body {
+  margin: 0;
+  background: var(--carbon);
+  color: var(--marfil);
+  font: 400 var(--s0) / 1.65 var(--sans);
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration-color: var(--cobre); text-decoration-thickness: 1px; text-underline-offset: .25em; }
+a:hover { color: var(--cobre-claro); }
+:focus-visible { outline: 2px solid var(--cobre-claro); outline-offset: 3px; }
+::selection { background: var(--cobre); color: var(--carbon); }
+
+h1, h2, h3 {
+  font-family: var(--serif); font-weight: 380; line-height: 1.05; margin: 0;
+  font-variation-settings: 'opsz' 144, 'SOFT' 40, 'WONK' 1;
+  text-wrap: balance;
+}
+h1 { font-size: var(--s4); letter-spacing: -.01em; }
+h2 { font-size: var(--s3); letter-spacing: -.005em; }
+h3 { font-size: var(--s1); font-weight: 450; font-variation-settings: 'opsz' 36, 'SOFT' 30; }
+p { margin: 0 0 1em; max-width: var(--texto); }
+.wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+.seccion { padding-block: var(--esp-seccion); }
+.seccion > h2 + *, .seccion > header + * { margin-top: var(--esp-bloque); }
+/* Cabecera de página interior */
+.cabeza { padding-block: var(--esp-seccion) var(--esp-bloque); }
+.cabeza h1 { margin-bottom: var(--esp-texto); }
+.cabeza + .seccion, .cabeza + .wrap { padding-top: 0; }
+.seccion + .seccion { border-top: 1px solid var(--linea); }
+.bajada { font-size: var(--s1); line-height: 1.45; color: var(--marfil); max-width: 34rem; }
+.tenue { color: var(--marfil-2); }
+.pequeno { font-size: var(--s-1); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Botones */
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+  padding: .7em 1.4em; border: 1px solid var(--cobre); background: var(--cobre); color: var(--carbon);
+  font: 500 var(--s-1) / 1.2 var(--sans); letter-spacing: .02em; text-decoration: none; cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.boton:hover { background: var(--cobre-claro); border-color: var(--cobre-claro); color: var(--carbon); }
+.boton--linea { background: transparent; color: var(--marfil); border-color: rgba(255, 255, 255, .38); }
+.boton--linea:hover { background: transparent; border-color: var(--cobre-claro); color: var(--cobre-claro); }
+.botones { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: var(--esp-bloque); }
+
+/* Enlace con flecha dibujada en CSS, sin carácter en el texto */
+.enlace { display: inline-flex; gap: .6rem; align-items: center; font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--cobre); padding-bottom: .15rem; }
+
+/* Ficha técnica */
+.ficha { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: .6rem 2rem; margin: 0; }
+.ficha dt { color: var(--marfil-2); font-size: var(--s-1); padding-top: .15rem; }
+.ficha dd { margin: 0; }
+.ficha > div { display: contents; }
+@media (max-width: 520px) { .ficha { grid-template-columns: 1fr; gap: .1rem; } .ficha dd { margin-bottom: .7rem; } }
+
+/* Vista previa */
+.borrador {
+  border: 1px dashed rgba(211, 149, 104, .65); background: rgba(185, 119, 77, .07);
+  padding: 1rem 1.25rem; color: var(--marfil-2); font-size: var(--s-1);
+}
+.borrador strong { color: var(--cobre-claro); font-weight: 600; }
+.borrador ul { margin: .4rem 0 0; padding-left: 1.1rem; }
+.etiqueta-borrador { display: inline-block; font: 600 .75rem/1 var(--sans); color: var(--carbon); background: var(--cobre-claro); padding: .3em .55em; vertical-align: middle; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+* + .borrador { margin-top: var(--esp-texto); }
+
+/* Crédito fotográfico sobre la imagen: aparece al pasar el mouse o al enfocar.
+   En pantallas táctiles (sin hover) queda visible, discreto, en la esquina. */
+.credito-hover {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  padding: 2rem .8rem .6rem; margin: 0;
+  font: 400 .75rem/1.3 var(--sans); color: var(--marfil); text-align: right;
+  background: linear-gradient(transparent, rgba(20, 21, 23, .75));
+  opacity: 0; transition: opacity .2s ease; pointer-events: none;
+}
+:is(figure, li):hover > .credito-hover,
+:is(figure, li):focus-within > .credito-hover,
+:is(figure, li):hover .credito-hover { opacity: 1; }
+@media (hover: none) {
+  .credito-hover { opacity: .85; background: none; padding: .35rem .5rem; font-size: .6875rem; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }
+}

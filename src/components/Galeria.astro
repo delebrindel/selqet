@@ -1,0 +1,82 @@
+---
+// Galería con visor a pantalla completa (dialog nativo, teclado: flechas y Esc).
+import { foto } from '../data/fotos';
+import { PREVIEW } from '../config';
+
+interface Props { fotos: { ref: string; alt: string }[] }
+const items = Astro.props.fotos.map((f) => ({ ...f, ...foto(f.ref) })).filter((f) => PREVIEW || f.credito);
+---
+<div class="galeria" data-galeria>
+  <ul>
+    {items.map((f, i) => (
+      <li>
+        <button type="button" data-i={i} aria-label={`Ampliar foto: ${f.alt}`}>
+          <img src={f.src} srcset={f.srcset} sizes="(min-width: 900px) 25vw, 50vw" alt={f.alt} loading="lazy" decoding="async" />
+        </button>
+        {f.credito && <span class="credito-hover">Foto: {f.credito}</span>}
+      </li>
+    ))}
+  </ul>
+
+  <dialog class="visor" aria-label="Visor de fotos">
+    <figure>
+      <img alt="" />
+      <figcaption><span class="alt"></span> <span class="cont"></span></figcaption>
+    </figure>
+    <div class="controles">
+      <button type="button" class="ant">Anterior</button>
+      <button type="button" class="sig">Siguiente</button>
+      <button type="button" class="cerrar">Cerrar</button>
+    </div>
+  </dialog>
+  <script type="application/json" set:html={JSON.stringify(items.map(({ src, srcset, alt, credito }) => ({ src, srcset, alt, credito })))} />
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-galeria]').forEach((g) => {
+    const data = JSON.parse(g.querySelector('script[type="application/json"]')!.textContent || '[]');
+    const dlg = g.querySelector('dialog')!;
+    const img = dlg.querySelector('img')!;
+    const alt = dlg.querySelector('.alt')!;
+    const cont = dlg.querySelector('.cont')!;
+    let i = 0;
+    const show = (n: number) => {
+      i = (n + data.length) % data.length;
+      const f = data[i];
+      img.srcset = f.srcset; img.src = f.src; img.alt = f.alt; img.sizes = '100vw';
+      alt.textContent = f.alt + (f.credito ? `. Foto: ${f.credito}.` : '');
+      cont.textContent = `${i + 1} de ${data.length}`;
+    };
+    g.querySelectorAll<HTMLButtonElement>('button[data-i]').forEach((b) =>
+      b.addEventListener('click', () => { show(Number(b.dataset.i)); dlg.showModal(); }));
+    dlg.querySelector('.ant')!.addEventListener('click', () => show(i - 1));
+    dlg.querySelector('.sig')!.addEventListener('click', () => show(i + 1));
+    dlg.querySelector('.cerrar')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(i - 1);
+      if (e.key === 'ArrowRight') show(i + 1);
+    });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  });
+</script>
+
+<style>
+  .galeria ul { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: .5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 900px) { .galeria ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .galeria li:first-child { grid-column: span 2; grid-row: span 2; }
+  .galeria li { position: relative; }
+  .galeria li button { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: var(--carbon-2); cursor: zoom-in; }
+  .galeria li img { width: 100%; height: 100%; aspect-ratio: 3 / 4; object-fit: cover; transition: opacity .2s; }
+  .galeria li:first-child img { aspect-ratio: auto; }
+  .galeria li button:hover img { opacity: .85; }
+
+  .visor { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 1rem; border: 0; background: rgba(24, 25, 28, .97); color: var(--marfil); }
+  .visor[open] { display: grid; grid-template-rows: 1fr auto; gap: 1rem; }
+  .visor::backdrop { background: rgba(0, 0, 0, .7); }
+  .visor figure { margin: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: .6rem; }
+  .visor img { width: 100%; height: 100%; object-fit: contain; }
+  .visor figcaption { font-size: var(--s-1); color: var(--marfil-2); text-align: center; }
+  .controles { display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; }
+  .controles button { min-height: 44px; padding: 0 1.1rem; background: none; border: 1px solid rgba(255, 255, 255, .38); color: var(--marfil); font: 500 var(--s-1) var(--sans); cursor: pointer; }
+  .controles button:hover { border-color: var(--cobre-claro); color: var(--cobre-claro); }
+</style>

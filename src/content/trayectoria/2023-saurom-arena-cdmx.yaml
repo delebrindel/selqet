@@ -1,0 +1,16 @@
+estado: publicado
+anio: 2023
+mes: 4
+fecha: Sábado 22 de abril de 2023
+titulo: Con Saurom en la Arena Ciudad de México
+tipo: colaboración
+lugar: Arena Ciudad de México
+texto: Selqet participó como grupo de danza invitado en el concierto de la banda española Saurom, con intervenciones en «Fuego», «La leyenda de Gambrinus», «La leyenda del hada y la luna», «Músico de calle» y «El Carnaval del Diablo».
+creditoOriginal: Concierto de Saurom; Selqet como grupo de danza invitado
+material:
+  - { titulo: 'Saurom: Fuego (Arena CDMX)', url: 'https://www.youtube.com/watch?v=mC6Oxjcp2xk', autor: Saurom }
+  - { titulo: 'Saurom: La leyenda de Gambrinus (Arena CDMX)', url: 'https://www.youtube.com/watch?v=g20tBnWbQXA', autor: Saurom }
+  - { titulo: 'Saurom: La leyenda del hada y la luna (Arena CDMX)', url: 'https://www.youtube.com/watch?v=z2oCUnwCSCg', autor: Saurom }
+  - { titulo: 'Crónica y fotos de Saurom en Ciudad de México', url: 'https://www.rafabasa.com/2023/04/25/cronica-y-fotos-de-saurom-en-ciudad-de-mexico/', autor: Rafa Basa }
+  - { titulo: 'Saurom invadió con ritmos celtas la Arena Ciudad de México', url: 'https://lacarteleramx.com/noticias/saurom-invadio-con-ritmos-celtas-la-arena-ciudad-de-mexico/amp/', autor: La Cartelera MX }
+  - { titulo: 'Saurom: Arena CDMX', url: 'https://saurom.com/arena-cdmx/', autor: Saurom }

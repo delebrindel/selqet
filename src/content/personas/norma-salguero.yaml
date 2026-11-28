@@ -1,0 +1,10 @@
+nombre: Norma Beatriz Salguero Castro
+# Nombre con el que aparece en el cuerpo de baile. El nombre completo se usa en la ficha de Septem.
+nombreArtistico: Norma
+nombreRevisado: true
+orden: 2
+compania: true
+rolCompania: Creación coreográfica e interpretación
+participaciones:
+  - { obra: septem, rol: Creación coreográfica e interpretación }
+retrato: { ref: 'lulkanto:sel-52', alt: 'Norma en blanco y negro, con el cabello en el aire y un brazo extendido' }

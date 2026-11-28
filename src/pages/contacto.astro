@@ -1,0 +1,155 @@
+---
+import Base from '../layouts/Base.astro';
+import Borrador from '../components/Borrador.astro';
+import { config, PREVIEW } from '../config';
+
+const endpoint = config.contacto.formEndpoint;
+// El formulario aparece en público solo cuando está conectado a un correo de programación
+const mostrarFormulario = Boolean(endpoint) || PREVIEW;
+---
+<Base title="Programación y contacto | Selqet" description="Para programar una función de Selqet, solicitar materiales de prensa o proponer una colaboración, escríbenos.">
+  <section class="wrap cabeza">
+    <h1>Programación y contacto</h1>
+    <p class="bajada">Para programar una función, solicitar materiales de prensa o proponer una colaboración, cuéntanos sobre tu proyecto.</p>
+  </section>
+
+  <div class="wrap cuerpo">
+    <aside class="canales" aria-label="Canales de contacto">
+      <h2>Canales</h2>
+      <ul>
+        {config.contacto.email && <li><span class="tenue">Correo</span><a href={`mailto:${config.contacto.email}`}>{config.contacto.email}</a></li>}
+        <li><span class="tenue">Instagram</span><a href={config.contacto.instagram} rel="noopener">@selqetproject</a></li>
+      </ul>
+    </aside>
+
+    {mostrarFormulario && (
+      <div>
+        {!endpoint && <Borrador titulo="Formulario sin conectar" notas={['Solo aparece en la vista previa. Al enviarlo, simula el envío y no manda ningún correo.', 'Se activa en público al agregar contacto.formEndpoint en src/config.ts.']} />}
+        <form class="formulario" method="post" action={endpoint || '#'} data-endpoint={endpoint} novalidate>
+          <div class="campos">
+            <div class="campo">
+              <label for="f-nombre">Nombre</label>
+              <input id="f-nombre" name="nombre" type="text" autocomplete="name" required />
+              <p class="error" id="e-nombre" hidden>Escribe tu nombre.</p>
+            </div>
+            <div class="campo">
+              <label for="f-correo">Correo</label>
+              <input id="f-correo" name="correo" type="email" autocomplete="email" inputmode="email" required />
+              <p class="error" id="e-correo" hidden>Escribe un correo válido, por ejemplo nombre@dominio.com.</p>
+            </div>
+            <div class="campo">
+              <label for="f-recinto">Festival o recinto <span class="tenue">(opcional)</span></label>
+              <input id="f-recinto" name="recinto" type="text" autocomplete="organization" />
+            </div>
+            <div class="campo">
+              <label for="f-ciudad">Ciudad <span class="tenue">(opcional)</span></label>
+              <input id="f-ciudad" name="ciudad" type="text" autocomplete="address-level2" />
+            </div>
+            <div class="campo">
+              <label for="f-fecha">Fecha tentativa <span class="tenue">(opcional)</span></label>
+              <input id="f-fecha" name="fecha" type="text" placeholder="Por ejemplo, marzo de 2027" />
+            </div>
+            <div class="campo ancho">
+              <label for="f-mensaje">Mensaje</label>
+              <textarea id="f-mensaje" name="mensaje" rows="6" required></textarea>
+              <p class="error" id="e-mensaje" hidden>Cuéntanos sobre tu proyecto.</p>
+            </div>
+            <div class="trampa" aria-hidden="true">
+              <label for="f-web">Sitio web</label>
+              <input id="f-web" name="sitio_web" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+          </div>
+          <div class="acciones">
+            <button class="boton" type="submit">Enviar consulta</button>
+            <p class="estado" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+    )}
+  </div>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.formulario');
+  if (form) {
+    const estado = form.querySelector<HTMLElement>('.estado')!;
+    const boton = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const reglas: [string, (v: string) => boolean][] = [
+      ['nombre', (v) => v.trim().length > 1],
+      ['correo', (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())],
+      ['mensaje', (v) => v.trim().length > 4],
+    ];
+    const validar = () => {
+      let primero: HTMLElement | null = null;
+      for (const [campo, ok] of reglas) {
+        const input = form.elements.namedItem(campo) as HTMLInputElement;
+        const err = document.getElementById(`e-${campo}`)!;
+        const valido = ok(input.value);
+        err.hidden = valido;
+        input.setAttribute('aria-invalid', String(!valido));
+        if (!valido) input.setAttribute('aria-describedby', err.id); else input.removeAttribute('aria-describedby');
+        if (!valido && !primero) primero = input;
+      }
+      primero?.focus();
+      return !primero;
+    };
+    const setEstado = (tipo: string, texto: string) => { estado.dataset.tipo = tipo; estado.textContent = texto; };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!validar()) { setEstado('error', 'Revisa los campos marcados.'); return; }
+      if ((form.elements.namedItem('sitio_web') as HTMLInputElement).value) return; // trampa para bots
+      const endpoint = form.dataset.endpoint;
+      boton.disabled = true; setEstado('enviando', 'Enviando consulta…');
+      try {
+        if (endpoint) {
+          const r = await fetch(endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+          if (!r.ok) throw new Error(String(r.status));
+          setEstado('ok', 'Consulta enviada. Te responderemos por correo.');
+        } else {
+          await new Promise((res) => setTimeout(res, 700));
+          setEstado('ok', 'Vista previa: la consulta se validó, pero no se envió porque el formulario aún no está conectado.');
+        }
+        form.reset();
+      } catch {
+        setEstado('error', 'No se pudo enviar la consulta. Intenta de nuevo o escríbenos por Instagram.');
+      } finally {
+        boton.disabled = false;
+      }
+    });
+    form.querySelectorAll('input, textarea').forEach((el) => el.addEventListener('input', () => {
+      if (el.getAttribute('aria-invalid') === 'true') validar();
+    }));
+  }
+</script>
+
+<style>
+  .cuerpo { display: grid; gap: var(--esp-bloque) 5rem; padding-block: var(--esp-bloque) var(--esp-seccion); border-top: 1px solid var(--linea); }
+  @media (min-width: 900px) { .cuerpo { grid-template-columns: 4fr 8fr; } }
+  .canales h2 { font-size: var(--s2); margin-bottom: 1rem; }
+  .canales ul { list-style: none; margin: 0; padding: 0; }
+  .canales li { display: grid; gap: .1rem; padding-block: .8rem; border-bottom: 1px solid var(--linea); }
+  .canales li span { font-size: var(--s-1); }
+  .canales a { font-family: var(--serif); font-size: 1.35rem; text-decoration: none; }
+
+  .formulario { margin-top: var(--esp-texto); }
+  .campos { display: grid; gap: 1.25rem 1.5rem; }
+  @media (min-width: 640px) { .campos { grid-template-columns: 1fr 1fr; } .ancho { grid-column: 1 / -1; } }
+  .campo { display: grid; gap: .4rem; }
+  label { font-size: var(--s-1); font-weight: 500; }
+  input, textarea {
+    width: 100%; min-height: 48px; padding: .7rem .9rem; font: 400 1rem/1.4 var(--sans); color: var(--marfil);
+    background: var(--carbon-2); border: 1px solid rgba(255, 255, 255, .22); border-radius: 0;
+  }
+  textarea { resize: vertical; }
+  input:focus, textarea:focus { outline: 2px solid var(--cobre-claro); outline-offset: 0; border-color: transparent; }
+  [aria-invalid='true'] { border-color: #e0806a; }
+  .error { color: #f0a08c; font-size: var(--s-1); margin: 0; }
+  .trampa { position: absolute; left: -9999px; }
+  .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-texto) 1.5rem; margin-top: var(--esp-bloque); }
+  .boton:disabled { opacity: .6; cursor: progress; }
+  .estado { margin: 0; font-size: var(--s-1); }
+  .estado[data-tipo='ok'] { color: #b9d3a6; }
+  .estado[data-tipo='error'] { color: #f0a08c; }
+  .estado[data-tipo='enviando'] { color: var(--marfil-2); }
+</style>

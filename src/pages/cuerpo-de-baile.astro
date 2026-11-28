@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import Persona from '../components/Persona.astro';
+import Borrador from '../components/Borrador.astro';
+import { obras, elenco, compania } from '../lib/contenido';
+
+const lista = await obras();
+const titulos = new Map(lista.map((o) => [o.id, o.data.titulo]));
+const integrantes = await compania();
+// Colecciones de elenco por obra. La primera documentada es el "Elenco de Septem".
+const colecciones = (await Promise.all(lista.map(async (o) => ({ obra: o, personas: await elenco(o.id) }))))
+  .filter((c) => c.personas.length > 0);
+const obraDe = (p: (typeof integrantes)[number]) => {
+  const id = p.data.participaciones[0]?.obra;
+  return id && titulos.has(id) ? { id, titulo: titulos.get(id)! } : undefined;
+};
+---
+<Base title="Cuerpo de baile | Selqet" description="Conoce a quienes interpretan y dan forma al repertorio de Selqet, compañía de danza fusión de Hermosillo, Sonora.">
+  <section class="wrap cabeza cabeza-grupal">
+    <div class="cabeza-texto">
+      <h1>Cuerpo de baile</h1>
+      <p class="bajada">Conoce a quienes interpretan y dan forma al repertorio de Selqet. En cada obra, el elenco desarrolla el movimiento en conjunto y aporta su propia manera de habitar el escenario.</p>
+    </div>
+    <Foto ref="lulkanto:sel-21" alt="Nisse, Norma, Martín e Inna en una pose grupal de muchos brazos" sizes="(min-width: 900px) 40vw, 100vw" ratio="4 / 5" posicion="50% 40%" eager class="grupal" />
+  </section>
+
+  {integrantes.length > 0 && (
+    <section class="wrap seccion" aria-labelledby="compania-t">
+      <h2 id="compania-t">Selqet</h2>
+      <ul class="fichas">
+        {integrantes.map((p) => <Persona persona={p} nombre={p.data.nombreArtistico ?? p.data.nombre} rol={p.data.rolCompania} obra={obraDe(p)} />)}
+      </ul>
+      
+    </section>
+  )}
+
+  {colecciones.map(({ obra, personas }) => (
+    <section class="wrap seccion" aria-labelledby={`col-${obra.id}`}>
+      <div class="col-cabeza">
+        <h2 id={`col-${obra.id}`}>{obra.data.elenco.titulo}</h2>
+        <a class="enlace" href={`/repertorio/${obra.id}/`}>Ver {obra.data.titulo}</a>
+      </div>
+      {!obra.data.elenco.revisado && <Borrador titulo="Créditos en revisión" notas={['Esta colección solo aparece en la vista previa hasta revisar los nombres públicos.']} />}
+      <ul class="fichas">
+        {personas.map((p) => (
+          <Persona persona={p} nombre={p.data.nombreArtistico ?? p.data.nombre} rol={p.data.participaciones.find((x) => x.obra === obra.id)?.rol} obra={{ id: obra.id, titulo: obra.data.titulo }} sinSemblanza={p.data.compania} />
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .cabeza-grupal + .seccion { padding-top: var(--esp-seccion); }
+  .cabeza-grupal { display: grid; gap: var(--esp-bloque); align-items: end; }
+  @media (min-width: 900px) { .cabeza-grupal { grid-template-columns: 6fr 5fr; gap: 4rem; } .cabeza-texto { padding-bottom: 2rem; } }
+  .col-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--esp-texto); }
+  .fichas { list-style: none; margin: var(--esp-bloque) 0; padding: 0; display: grid; gap: 3rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 44%), 1fr)); }
+</style>

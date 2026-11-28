@@ -1,0 +1,10 @@
+nombre: Andreina Carrasco Contreras
+# Nombre con el que aparece en el cuerpo de baile. El nombre completo se usa en el elenco de Septem.
+nombreArtistico: Inna
+nombreRevisado: true
+orden: 4
+compania: true
+rolCompania: Interpretación
+participaciones:
+  - { obra: septem, rol: Interpretación }
+retrato: { ref: 'lulkanto:sel-12-bn', alt: 'Inna en blanco y negro, con blusa de malla y un brazo en alto' }

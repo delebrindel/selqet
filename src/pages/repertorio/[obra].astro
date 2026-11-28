@@ -1,0 +1,158 @@
+---
+import Base from '../../layouts/Base.astro';
+import Foto from '../../components/Foto.astro';
+import Video from '../../components/Video.astro';
+import Borrador from '../../components/Borrador.astro';
+import Galeria from '../../components/Galeria.astro';
+import { foto } from '../../data/fotos';
+import { obras, elenco } from '../../lib/contenido';
+import { PREVIEW, config } from '../../config';
+
+export async function getStaticPaths() {
+  const lista = await obras();
+  return lista.map((obra) => ({ params: { obra: obra.id }, props: { obra } }));
+}
+const { obra } = Astro.props;
+const d = obra.data;
+const personas = await elenco(obra.id);
+const portada = foto(d.portada.ref);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: d.titulo,
+  description: d.sinopsis,
+  genre: d.fichaBreve.genero,
+  typicalAgeRange: '13-',
+  creator: { '@type': 'PerformingGroup', name: 'Selqet', url: config.siteUrl },
+  image: new URL(portada.src, config.siteUrl).href,
+};
+const rolEn = (p: (typeof personas)[number]) => p.data.participaciones.find((x) => x.obra === obra.id)?.rol ?? '';
+---
+<Base title={d.seo.title} description={d.seo.description} image={portada.src} imageAlt={d.portada.alt} type="article" jsonLd={jsonLd}>
+  <article>
+    <header class="wrap cabeza">
+      <p class="migas tenue"><a href="/repertorio/">Repertorio</a></p>
+      {d.estado === 'borrador' && <span class="etiqueta-borrador">Borrador</span>}
+      <h1>{d.titulo}</h1>
+      <p class="bajada">{d.bajada}</p>
+    </header>
+
+    <div class="wrap">
+      <Foto ref={d.portada.ref} alt={d.portada.alt} sizes="(min-width: 1280px) 80rem, 100vw" ratio="16 / 9" posicion="58% 50%" eager />
+    </div>
+
+    <section class="wrap seccion dos" aria-labelledby="sinopsis-t">
+      <h2 id="sinopsis-t">Sinopsis</h2>
+      <div><p class="bajada">{d.sinopsis}</p></div>
+    </section>
+
+    <section class="wrap seccion dos" aria-labelledby="proceso-t">
+      <h2 id="proceso-t">Proceso coreográfico</h2>
+      <div>
+        <p>{d.proceso}</p>
+        {d.estados.length > 0 && (
+          <ol class="estados" aria-label="Los siete estados de los laboratorios">
+            {d.estados.map((e) => <li>{e}</li>)}
+          </ol>
+        )}
+      </div>
+    </section>
+
+    <section class="wrap seccion dos" aria-labelledby="ficha-t">
+      <h2 id="ficha-t">Ficha artística</h2>
+      <div>
+        <dl class="ficha">
+          {d.ficha.map((f) => <div><dt>{f.etiqueta}</dt><dd>{f.valor}</dd></div>)}
+        </dl>
+        <div class="botones">
+          <a class="boton" href="/contacto/">Consultar disponibilidad</a>
+          {d.dossierPdf && <a class="boton boton--linea" href={d.dossierPdf} download>Descargar dossier</a>}
+        </div>
+        {!d.dossierPdf && <Borrador titulo="Botón Descargar dossier oculto" notas={['Se activa al agregar la ruta del PDF público en dossierPdf (src/content/obras/septem.yaml).']} />}
+      </div>
+    </section>
+
+    {personas.length > 0 && (
+      <section class="wrap seccion" aria-labelledby="elenco-t">
+        <h2 id="elenco-t">{d.elenco.titulo}</h2>
+        {!d.elenco.revisado && <Borrador titulo="Créditos en revisión" notas={['Los nombres del elenco se muestran solo en la vista previa hasta confirmar cómo aparece cada persona en público.']} />}
+        <ul class="elenco">
+          {personas.map((p) => (
+            <li><a href={`/cuerpo-de-baile/#${p.id}`}>{p.data.nombreArtistico ?? p.data.nombre}</a> <span class="tenue">{rolEn(p)}</span></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {d.temporadas.length > 0 && (
+      <section class="wrap seccion dos" aria-labelledby="temp-t">
+        <h2 id="temp-t">Temporada {d.temporadas.map((x) => x.anio).join(', ')}</h2>
+        <div>
+          {d.temporadas.map((tp) => (
+            <>
+              <p>{tp.texto}</p>
+              {tp.fuentes.length > 0 && (
+                <div class="fuentes">
+                  <p class="tenue pequeno">Fuentes</p>
+                  <ul>{tp.fuentes.map((f) => <li><a href={f.url} rel="noopener">{f.titulo}</a></li>)}</ul>
+                </div>
+              )}
+            </>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {(d.videoId || PREVIEW) && (
+      <section class="wrap seccion" aria-labelledby="video-t">
+        <h2 id="video-t">Video de la obra</h2>
+        {d.videoId
+          ? <div class="video-obra"><Video id={d.videoId} titulo={d.titulo} /></div>
+          : <div class="video-obra espacio"><Borrador titulo="Espacio reservado para el video" notas={['Agrega el ID de YouTube en videoId (src/content/obras/septem.yaml).']} /></div>}
+      </section>
+    )}
+
+    {d.galeria.length > 0 && (
+      <section class="wrap seccion" aria-labelledby="galeria-t">
+        <h2 id="galeria-t">Galería</h2>
+        <Galeria fotos={d.galeria} />
+      </section>
+    )}
+
+    {PREVIEW && d.notasBorrador.length > 0 && (
+      <div class="wrap notas"><Borrador titulo="Notas internas de la ficha" notas={d.notasBorrador} /></div>
+    )}
+
+    <section class="cierre">
+      <div class="wrap cierre-in">
+        <h2>¿Quieres programar {d.titulo}?</h2>
+        <div>
+          <p class="bajada">Escríbenos para consultar disponibilidad y recibir la ficha artística.</p>
+          <div class="botones"><a class="boton" href="/contacto/">Consultar disponibilidad</a></div>
+        </div>
+      </div>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .migas { margin-bottom: var(--esp-texto); font-size: var(--s-1); }
+  .cabeza h1 { font-size: var(--s5); line-height: .9; font-weight: 340; margin-bottom: .25em; }
+  .dos { display: grid; gap: var(--esp-texto) 4rem; }
+  .dos > h2 + * { margin-top: 0; }
+  @media (min-width: 900px) { .dos { grid-template-columns: 4fr 8fr; } }
+  .seccion h2 { font-size: var(--s3); }
+  .estados { list-style: none; counter-reset: e; margin: var(--esp-texto) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .estados li { counter-increment: e; border: 1px solid var(--linea); padding: .35rem .8rem; font-size: var(--s-1); }
+  .estados li::before { content: counter(e) '. '; color: var(--cobre-claro); }
+  .elenco { list-style: none; margin: var(--esp-texto) 0 0; padding: 0; columns: 2 18rem; column-gap: 3rem; }
+  .elenco li { break-inside: avoid; padding: .6rem 0; border-bottom: 1px solid var(--linea); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; }
+  .elenco a { font-family: var(--serif); font-size: 1.2rem; text-decoration: none; }
+  .fuentes ul { margin: .25rem 0 0; padding-left: 1.1rem; font-size: var(--s-1); }
+  .video-obra { max-width: 60rem; }
+  .espacio { aspect-ratio: 16 / 9; display: grid; }
+  .notas { padding-bottom: var(--esp-seccion); }
+  .cierre { background: var(--carbon-2); border-top: 1px solid var(--linea); }
+  .cierre-in { display: grid; gap: var(--esp-texto) 4rem; padding-block: var(--esp-seccion); }
+  @media (min-width: 900px) { .cierre-in { grid-template-columns: 5fr 7fr; } }
+</style>

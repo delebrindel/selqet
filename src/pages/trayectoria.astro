@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Borrador from '../components/Borrador.astro';
+import { trayectoria } from '../lib/contenido';
+import { getEntry } from 'astro:content';
+
+const items = await trayectoria();
+const grupos = new Map<string, typeof items>();
+for (const it of items) {
+  const k = it.data.anio ? String(it.data.anio) : 'Por fechar';
+  grupos.set(k, [...(grupos.get(k) ?? []), it]);
+}
+const titulosObras = new Map<string, string>();
+for (const it of items) {
+  if (it.data.obra) titulosObras.set(it.data.obra, (await getEntry('obras', it.data.obra))?.data.titulo ?? it.data.obra);
+}
+---
+<Base title="Trayectoria | Selqet" description="Funciones, festivales y colaboraciones del recorrido artístico de Selqet y de su comunidad de danza en Hermosillo, Sonora.">
+  <section class="wrap cabeza">
+    <h1>Trayectoria</h1>
+    <p class="bajada">Funciones, festivales y colaboraciones que forman parte del recorrido artístico de Selqet y de su comunidad de danza.</p>
+  </section>
+
+  <div class="wrap linea-tiempo">
+    {[...grupos].map(([anio, lista]) => (
+      <section class="anio" aria-labelledby={`a-${anio}`}>
+        <h2 id={`a-${anio}`}>{anio}</h2>
+        <div class="entradas">
+          {lista.map((e) => {
+            const d = e.data;
+            return (
+              <article class="entrada" id={e.id}>
+                <p class="tipo tenue">
+                  {d.estado === 'borrador' && <span class="etiqueta-borrador">Borrador</span>}
+                  {d.antecedente ? 'Antecedente artístico' : d.tipo.charAt(0).toUpperCase() + d.tipo.slice(1)}
+                </p>
+                <h3>{d.titulo}</h3>
+                <p>{d.texto}</p>
+                <dl class="ficha">
+                  {d.lugar && <div><dt>Lugar</dt><dd>{d.lugar}</dd></div>}
+                  {d.fecha && <div><dt>Fecha</dt><dd>{d.fecha}</dd></div>}
+                  {d.creditoOriginal && <div><dt>Crédito original</dt><dd>{d.creditoOriginal}</dd></div>}
+                  {d.material.length > 0 && (
+                    <div><dt>Material de archivo</dt><dd><ul class="material">
+                      {d.material.map((m) => <li><a href={m.url} rel="noopener">{m.titulo}</a>{m.autor && <span class="tenue">, publicado por {m.autor}</span>}</li>)}
+                    </ul></dd></div>
+                  )}
+                </dl>
+                {d.obra && <a class="enlace" href={`/repertorio/${d.obra}/`}>Ver ficha de {titulosObras.get(d.obra)}</a>}
+                {d.notasBorrador.length > 0 && <Borrador titulo="Por confirmar" notas={d.notasBorrador} />}
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .linea-tiempo { padding-bottom: var(--esp-seccion); }
+  .anio { display: grid; gap: var(--esp-texto) 4rem; border-top: 1px solid var(--linea); padding-block: var(--esp-bloque); }
+  @media (min-width: 900px) { .anio { grid-template-columns: 3fr 9fr; } }
+  .anio h2 { font-size: var(--s4); color: var(--cobre-claro); font-weight: 300; line-height: .9; }
+  .entradas { display: grid; gap: var(--esp-seccion); }
+  .entrada { display: grid; gap: .9rem; justify-items: start; }
+  .entrada > p { margin: 0; }
+  .tipo { font-size: var(--s-1); display: flex; gap: .6rem; align-items: center; }
+  .entrada h3 { font-size: var(--s2); }
+  .entrada .ficha { width: 100%; max-width: 46rem; }
+  .material { list-style: none; margin: 0; padding: 0; }
+  .material li + li { margin-top: .3rem; }
+</style>

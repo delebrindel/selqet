@@ -1,0 +1,7 @@
+nombre: Anayansi García Colunga
+nombreArtistico: Anayansi
+nombreRevisado: true
+orden: 7
+participaciones:
+  - { obra: septem, rol: Velos }
+retrato: { ref: 'ignis:9054', alt: 'Anayansi con un velo magenta y morado en alto sobre la cabeza, falda roja y cinturón de cadenas' }

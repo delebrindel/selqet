@@ -1,0 +1,165 @@
+---
+import '../styles/global.css';
+import { config, PREVIEW } from '../config';
+import { t, defaultLang } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string; // ruta en /public o URL absoluta
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>;
+  heroOscuro?: boolean;
+}
+const { title, description, image = '/fotos/ignis-2025/9013-1600.webp', imageAlt = 'El elenco de Selqet', type = 'website', jsonLd, heroOscuro = false } = Astro.props;
+
+const base = Astro.site ?? new URL(config.siteUrl);
+const canonical = new URL(Astro.url.pathname, base).href;
+const ogImage = new URL(image, base).href;
+const path = Astro.url.pathname.replace(/\/+$/, '/') ;
+
+const nav = [
+  { href: '/', label: t('nav.inicio') },
+  { href: '/repertorio/', label: t('nav.repertorio') },
+  { href: '/trayectoria/', label: t('nav.trayectoria') },
+  { href: '/cuerpo-de-baile/', label: t('nav.cuerpo') },
+  { href: '/videos/', label: t('nav.videos') },
+  { href: '/contacto/', label: t('nav.contacto') },
+];
+const actual = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<!doctype html>
+<html lang={defaultLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="es-MX" href={canonical} />
+    {PREVIEW && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#2a2b2e" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:site_name" content={config.siteName} />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content={config.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">{t('nav.saltar')}</a>
+    {PREVIEW && <div class="aviso-preview" role="note">{t('preview.aviso')}</div>}
+
+    <header class:list={['cabecera', { 'sobre-hero': heroOscuro }]}>
+      <div class="wrap cabecera-in">
+        <a class="marca" href="/" aria-label="Selqet, inicio">
+          <img src="/logo/selqet-emblema-blanco.webp" alt="" width="285" height="386" />
+          <span>Selqet</span>
+        </a>
+        <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal">
+          <span class="abrir">{t('nav.menu')}</span><span class="cerrar">{t('nav.cerrar')}</span>
+        </button>
+        <nav id="menu-principal" class="menu" aria-label="Principal">
+          <ul>
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={actual(n.href) ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+          </ul>
+          <a class="boton cta" href="/contacto/">{t('nav.cta')}</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido"><slot /></main>
+
+    <footer class="pie">
+      <div class="wrap pie-in">
+        <img class="pie-logo" src="/logo/selqet-logo-blanco.png" alt="Selqet" width="500" height="500" loading="lazy" />
+        <div>
+          <p class="pie-titulo">Contacto</p>
+          <p class="tenue">Para funciones, prensa y colaboraciones.</p>
+          <a class="boton boton--linea" href="/contacto/">Escríbenos</a>
+        </div>
+        <div>
+          <p class="pie-titulo">Síguenos</p>
+          <ul class="pie-lista">
+            <li><a href={config.contacto.instagram} rel="noopener">Instagram de Selqet</a></li>
+            {config.canales.selqet.confirmado && <li><a href={config.canales.selqet.url} rel="noopener">YouTube de Selqet</a></li>}
+            <li><a href={config.canales.ignis.url} rel="noopener">Ignis Dance Studio en YouTube</a></li>
+          </ul>
+        </div>
+        <div class="pie-meta tenue pequeno">
+          <p>{t('pie.formacion')}</p>
+          <p>© {new Date().getFullYear()} Selqet.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.querySelector<HTMLButtonElement>('.menu-boton');
+      const head = document.querySelector('.cabecera');
+      btn?.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!open));
+        head?.classList.toggle('abierto', !open);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && head?.classList.contains('abierto')) { btn?.click(); btn?.focus(); }
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .saltar { position: absolute; left: -999px; top: .5rem; z-index: 50; background: var(--cobre); color: var(--carbon); padding: .6rem 1rem; }
+  .saltar:focus { left: .5rem; }
+  .aviso-preview { background: var(--cobre); color: var(--carbon); font-size: .8125rem; text-align: center; padding: .45rem var(--gutter); font-weight: 500; }
+
+  .cabecera { position: sticky; top: 0; z-index: 20; background: rgba(var(--carbon-rgb), .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linea); }
+  .cabecera-in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.5rem; }
+  .marca { display: flex; align-items: center; gap: .7rem; text-decoration: none; }
+  .marca img { height: 2.6rem; width: auto; }
+  .marca span { font-family: var(--serif); font-size: 1.6rem; font-variation-settings: 'opsz' 72, 'SOFT' 50; letter-spacing: .02em; }
+  .menu { display: flex; align-items: center; gap: 2rem; }
+  .menu ul { display: flex; gap: 1.6rem; list-style: none; margin: 0; padding: 0; }
+  .menu ul a { text-decoration: none; font-size: .9375rem; padding-block: .4rem; border-bottom: 1px solid transparent; }
+  .menu ul a[aria-current='page'] { border-bottom-color: var(--cobre); }
+  .cta { min-height: 42px; padding-inline: 1.1rem; }
+  .menu-boton { display: none; }
+
+  @media (max-width: 1060px) {
+    .menu-boton {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; background: none;
+      border: 1px solid rgba(255, 255, 255, .38); color: var(--marfil); font: 500 .9375rem var(--sans); cursor: pointer;
+    }
+    .menu-boton .cerrar, .abierto .menu-boton .abrir { display: none; }
+    .abierto .menu-boton .cerrar { display: inline; }
+    .menu {
+      display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; align-items: stretch; gap: 1rem;
+      background: var(--carbon); border-bottom: 1px solid var(--linea); padding: 1rem var(--gutter) 1.75rem; height: calc(100svh - 4.5rem); overflow: auto;
+    }
+    .abierto .menu { display: flex; }
+    .menu ul { flex-direction: column; gap: 0; }
+    .menu ul a { display: block; font-family: var(--serif); font-size: 1.75rem; padding-block: .55rem; border-bottom: 1px solid var(--linea); }
+    .menu ul a[aria-current='page'] { color: var(--cobre-claro); border-bottom-color: var(--linea); }
+    .cta { align-self: flex-start; min-height: 48px; }
+  }
+
+  .pie { border-top: 1px solid var(--linea); background: var(--carbon-2); padding-block: var(--esp-seccion) var(--esp-bloque); }
+  .pie-in { display: grid; gap: var(--esp-bloque); grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); align-items: start; }
+  .pie-logo { width: 9rem; }
+  .pie-titulo { font-family: var(--serif); font-size: var(--s1); margin-bottom: .4rem; }
+  .pie-lista { list-style: none; margin: 0; padding: 0; line-height: 2.1; }
+  .pie-meta p { margin-bottom: .3rem; }
+</style>

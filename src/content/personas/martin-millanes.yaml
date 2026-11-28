@@ -1,0 +1,10 @@
+nombre: Martín Ricardo Millanes Nava
+nombreArtistico: Martín
+nombreRevisado: true
+orden: 3
+compania: true
+rolCompania: Fusión Lírica
+participaciones:
+  - { obra: septem, rol: Fusión Lírica }
+retrato: { ref: 'lulkanto:sel-16', alt: 'Martín con top dorado y pantalón de brocado, mirando hacia arriba' }
+semblanza: 10 años de trayectoria. En 2023 participó en el concierto de Saurom en la Arena CDMX, llevando su pasión por la danza a nuevos escenarios.

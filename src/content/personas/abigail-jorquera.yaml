@@ -1,0 +1,7 @@
+nombre: Abigail Jorquera Gutierrez
+nombreArtistico: Abigail
+nombreRevisado: true
+orden: 6
+participaciones:
+  - { obra: septem, rol: Interpretación }
+retrato: { ref: 'ignis:9033', alt: 'Abigail de rodillas entre velas, con tocado en la frente' }

@@ -1,0 +1,14 @@
+estado: publicado
+anio: 2018
+mes: 10
+fecha: 25 de octubre de 2018
+titulo: Nisse Red con Corvus Corax
+tipo: colaboración
+antecedente: true
+texto: Presentación de Nisse Red con la banda alemana de música medieval Corvus Corax, en «Venus Vina Musica».
+creditoOriginal: Nisse Red
+material:
+  - { titulo: 'Venus Vina Musica: Corvus Corax and Nisse Red', url: 'https://www.youtube.com/watch?v=D9j5Qh0jRK4', autor: Nisse Red }
+notasBorrador:
+  - 'Falta el lugar de la presentación.'
+  - 'En el canal de Selqet hay otro video, "Corvus Corax & Nisse Red" (FgqfNJOUA6Y). Confirmar si es del mismo concierto para agregarlo.'

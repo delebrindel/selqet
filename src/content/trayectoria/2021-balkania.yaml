@@ -1,0 +1,16 @@
+estado: publicado
+anio: 2021
+mes: 12
+fecha: '10 de diciembre de 2021'
+titulo: Balkania en VISO Out Festival
+tipo: festival
+antecedente: true
+lugar: 'Hermosillo, Sonora'
+texto: Balkania reúne a intérpretes de una etapa anterior del grupo, entre ellas Inna, Norma y Nisse Cuéllar.
+# Atribución original: completar cuando se confirme (se oculta mientras esté vacía)
+creditoOriginal: ''
+material:
+  - { titulo: 'Balkania!', url: 'https://www.youtube.com/watch?v=Z5UULXBVT4A', autor: Selqet }
+  - { titulo: 'VISO Out Festival 2021', url: 'https://visooutfestival.com/viso-2021/' }
+notasBorrador:
+  - 'Falta el crédito original de la presentación.'

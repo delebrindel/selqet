@@ -1,0 +1,151 @@
+---
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import Video from '../components/Video.astro';
+import Borrador from '../components/Borrador.astro';
+import { foto } from '../data/fotos';
+import { obraDestacada } from '../lib/contenido';
+import { config, PREVIEW } from '../config';
+
+const obra = await obraDestacada();
+const heroElegida = foto(config.hero.ref);
+const usarRespaldo = !heroElegida.credito && !PREVIEW;
+const heroDatos = usarRespaldo ? config.heroRespaldo : config.hero;
+const hero = usarRespaldo ? foto(config.heroRespaldo.ref) : heroElegida;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'PerformingGroup',
+  name: 'Selqet',
+  description: 'Compañía de danza fusión de Hermosillo, Sonora.',
+  url: config.siteUrl,
+  location: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Hermosillo', addressRegion: 'Sonora', addressCountry: 'MX' } },
+  sameAs: [config.contacto.instagram],
+};
+---
+<Base
+  title="Selqet | Compañía de danza fusión en Hermosillo"
+  description="Selqet es una compañía de danza fusión de Hermosillo, Sonora. Creamos obras escénicas a partir de la danza árabe, la fusión tribal y el trabajo colectivo del elenco."
+  jsonLd={jsonLd}
+>
+  <section class="hero" aria-labelledby="hero-t">
+    <div class="wrap hero-in">
+      <div class="hero-texto">
+        <h1 id="hero-t">Selqet</h1>
+        <p class="bajada">Compañía de danza fusión de Hermosillo, Sonora.</p>
+        <p class="tenue">Nuestra práctica parte de la danza árabe y la fusión tribal. Creamos obras escénicas a partir de laboratorios de movimiento y del trabajo colectivo del elenco.</p>
+        <div class="botones">
+          <a class="boton" href="/repertorio/">Ver repertorio</a>
+          <a class="boton boton--linea" href="/contacto/">Contacto para programación</a>
+        </div>
+      </div>
+      <figure class="hero-foto">
+        <img src={hero.src} srcset={hero.srcset} sizes="(min-width: 900px) 55vw, 100vw"
+          alt={heroDatos.alt} fetchpriority="high" />
+        <figcaption class="credito-hover">{hero.credito ? `Foto: ${hero.credito}` : <span class="etiqueta-borrador">Crédito fotográfico pendiente: en público se usa la foto de respaldo</span>}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {obra && (
+    <section class="seccion obra" aria-labelledby="obra-t">
+      <div class="wrap">
+        <Foto ref={(obra.data.portadaInicio ?? obra.data.portada).ref} alt={(obra.data.portadaInicio ?? obra.data.portada).alt} sizes="(min-width: 1280px) 80rem, 100vw" ratio="2 / 1" posicion="50% 60%" class="obra-foto" />
+        <div class="obra-cuerpo">
+          <div>
+            <p class="tenue">Obra destacada</p>
+            <h2 id="obra-t" class="obra-titulo">{obra.data.titulo}</h2>
+          </div>
+          <div>
+            <p class="bajada">{obra.data.resumenInicio}</p>
+            <p class="ficha-breve">{obra.data.fichaBreve.genero} <span aria-hidden="true">/</span> {obra.data.fichaBreve.duracion} <span aria-hidden="true">/</span> {obra.data.fichaBreve.publico}</p>
+            <div class="botones"><a class="boton" href={`/repertorio/${obra.id}/`}>Conocer {obra.data.titulo}</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="seccion escena" aria-labelledby="escena-t">
+    <div class="wrap escena-in">
+      <div>
+        <h2 id="escena-t">Selqet en escena</h2>
+        <p class="tenue">Funciones, piezas de repertorio y registros del proceso de trabajo.</p>
+        <a class="enlace" href="/videos/">Ir a Videos</a>
+      </div>
+      <div>
+        {config.videoInicio.id
+          ? <Video id={config.videoInicio.id} titulo={config.videoInicio.titulo} detalle={config.videoInicio.detalle} />
+          : PREVIEW
+            ? <div class="espacio-video"><Borrador titulo="Video destacado pendiente" notas={['Se mostrará aquí con miniatura y botón de reproducción cuando tengamos el enlace validado (config.videoInicio.id).']} /></div>
+            : <Foto ref="funcion:023-inna-pau-norma" alt="Tres intérpretes en escena durante Septem" sizes="(min-width: 900px) 55vw, 100vw" ratio="16 / 9" />}
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion compania" aria-labelledby="comp-t">
+    <div class="wrap compania-in">
+      <Foto ref="ignis:8967" alt="El elenco reunido bajo luz roja en el estudio" sizes="(min-width: 900px) 45vw, 100vw" ratio="5 / 4" />
+      <div>
+        <h2 id="comp-t">De Ignis Dance Studio a Selqet</h2>
+        <p class="bajada">Selqet surge de Ignis Dance Studio, espacio de formación en Hermosillo dirigido por Nisse Cuéllar.</p>
+        <p class="tenue">La práctica del estudio incluye danza árabe, tribal belly dance y fusión tribal. En Selqet, ese trabajo de formación se convierte en creación coreográfica y trabajo de escenario.</p>
+        <div class="botones"><a class="boton boton--linea" href="/cuerpo-de-baile/">Conocer al cuerpo de baile</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cierre" aria-labelledby="cierre-t">
+    <div class="wrap cierre-in">
+      <h2 id="cierre-t">Programación y colaboraciones</h2>
+      <div>
+        <p class="bajada">Si estás armando la programación de un festival o recinto, escríbenos para consultar disponibilidad y recibir la ficha artística de Septem.</p>
+        <div class="botones"><a class="boton" href="/contacto/">Consultar disponibilidad</a></div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(1.5rem, 4vw, 3rem) 0; overflow: hidden; }
+  .hero-in { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 900px) { .hero-in { grid-template-columns: 5fr 7fr; gap: 0; } }
+  .hero h1 { font-size: var(--s5); line-height: .9; font-weight: 340; margin-bottom: .3em; font-variation-settings: 'opsz' 144, 'SOFT' 60, 'WONK' 1; }
+  .hero-texto { position: relative; z-index: 1; order: 2; }
+  .hero-foto { margin: 0; order: 1; position: relative; }
+  .hero-foto img {
+    width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 55%;
+    -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 22%, #000 90%, transparent 100%);
+            mask-image: linear-gradient(0deg, transparent 0, #000 22%, #000 90%, transparent 100%);
+  }
+  .hero-foto .credito-hover { background: none; padding-bottom: 1.5rem; padding-right: 2rem; }
+  @media (min-width: 900px) {
+    .hero-texto { order: 1; margin-right: -6rem; }
+    .hero-foto { order: 2; }
+    .hero-foto img {
+      aspect-ratio: 1 / 1; min-height: 70svh;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 28%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 0, #000 16%, #000 78%, transparent 100%);
+      -webkit-mask-composite: source-in;
+              mask-image: linear-gradient(90deg, transparent 0, #000 28%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 0, #000 16%, #000 78%, transparent 100%);
+              mask-composite: intersect;
+    }
+  }
+
+  @media (max-width: 700px) { .obra :global(.obra-foto img) { aspect-ratio: 1 / 1; object-position: 50% 62%; } }
+  .obra-cuerpo { display: grid; gap: var(--esp-texto) 4rem; margin-top: var(--esp-bloque); }
+  @media (min-width: 900px) { .obra-cuerpo { grid-template-columns: 5fr 7fr; } }
+  .obra-titulo { font-size: var(--s4); margin-top: .25rem; }
+  .ficha-breve { color: var(--marfil-2); font-size: var(--s-1); }
+  .ficha-breve span { color: var(--cobre); margin-inline: .4rem; }
+
+  .escena-in, .compania-in { display: grid; gap: var(--esp-bloque); align-items: center; }
+  @media (min-width: 900px) {
+    .escena-in { grid-template-columns: 4fr 7fr; gap: 4rem; }
+    .compania-in { grid-template-columns: 6fr 5fr; gap: 4rem; }
+  }
+  .escena h2, .compania h2 { margin-bottom: var(--esp-texto); }
+  .espacio-video { aspect-ratio: 16 / 9; display: grid; }
+
+  .cierre { background: var(--carbon-2); border-top: 1px solid var(--linea); }
+  .cierre-in { display: grid; gap: var(--esp-texto) 4rem; padding-block: var(--esp-seccion); }
+  @media (min-width: 900px) { .cierre-in { grid-template-columns: 5fr 7fr; } }
+</style>

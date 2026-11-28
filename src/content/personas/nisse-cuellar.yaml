@@ -1,0 +1,8 @@
+nombre: Nisse Cuéllar
+nombreRevisado: true
+orden: 1
+compania: true
+rolCompania: Creación coreográfica e interpretación
+participaciones:
+  - { obra: septem, rol: Creación coreográfica e interpretación }
+retrato: { ref: 'lulkanto:sel-42', alt: 'Nisse girando con una falda naranja en movimiento' }

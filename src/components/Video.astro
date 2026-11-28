@@ -1,0 +1,65 @@
+---
+// Reproductor 16:9 que solo carga YouTube al pulsar la miniatura (sin reproducción automática al abrir la página).
+// Si el video no permite inserción, muestra un botón para verlo en YouTube.
+import { t } from '../i18n/ui';
+
+interface Props { id: string; titulo: string; detalle?: string; embebible?: boolean }
+const { id, titulo, detalle, embebible = true } = Astro.props;
+const watch = `https://www.youtube.com/watch?v=${id}`;
+const thumb = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+---
+<figure class="video">
+  {embebible ? (
+    <button class="marco" type="button" data-yt={id} data-titulo={titulo} aria-label={`${t('video.reproducir')}: ${titulo}`}>
+      <img src={thumb} alt="" loading="lazy" decoding="async" />
+      <span class="play" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" /><path d="M26 21 L45 32 L26 43 Z" /></svg></span>
+    </button>
+  ) : (
+    <a class="marco" href={watch} rel="noopener" target="_blank">
+      <img src={thumb} alt="" loading="lazy" decoding="async" />
+      <span class="boton boton--linea externo">{t('video.verEnYoutube')}</span>
+    </a>
+  )}
+  <figcaption>
+    <span class="titulo">{titulo}</span>
+    {detalle && <span class="tenue">{detalle}</span>}
+    <a class="tenue ver" href={watch} rel="noopener" target="_blank">{t('video.verEnYoutube')}</a>
+  </figcaption>
+</figure>
+
+<script>
+  function activar(btn: HTMLButtonElement) {
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.yt}?autoplay=1&rel=0&modestbranding=1`;
+    iframe.title = btn.dataset.titulo ?? 'Video';
+    iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    iframe.loading = 'eager';
+    const wrap = document.createElement('div');
+    wrap.className = btn.className + ' activo';
+    wrap.appendChild(iframe);
+    btn.replaceWith(wrap);
+    iframe.focus();
+  }
+  document.querySelectorAll<HTMLButtonElement>('button[data-yt]').forEach((b) => b.addEventListener('click', () => activar(b)));
+</script>
+
+<style>
+  .video { margin: 0; }
+  .marco {
+    position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; overflow: hidden;
+    border: 0; background: #000; cursor: pointer; color: inherit; text-decoration: none;
+  }
+  .marco img { width: 100%; height: 100%; object-fit: cover; opacity: .82; transition: opacity .25s; }
+  .marco:hover img, .marco:focus-visible img { opacity: 1; }
+  .marco :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .play { position: absolute; inset: 0; display: grid; place-items: center; }
+  .play svg { width: clamp(52px, 9%, 76px); }
+  .play circle { fill: rgba(var(--carbon-rgb), .6); stroke: var(--marfil); stroke-width: 1.2; }
+  .play path { fill: var(--marfil); }
+  .marco:hover .play circle { fill: var(--cobre); stroke: var(--cobre); }
+  .externo { position: absolute; left: 50%; top: 50%; translate: -50% -50%; background: rgba(var(--carbon-rgb), .75); }
+  figcaption { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; margin-top: .7rem; font-size: var(--s-1); }
+  .titulo { font-weight: 500; }
+  .ver { margin-left: auto; }
+</style>

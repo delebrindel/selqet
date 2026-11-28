@@ -1,0 +1,38 @@
+---
+// Foto con crédito visible. Si la serie no tiene crédito confirmado, solo se muestra en la vista previa.
+import { foto } from '../data/fotos';
+import { PREVIEW } from '../config';
+import { t } from '../i18n/ui';
+
+interface Props {
+  ref: string;
+  alt: string;
+  sizes?: string;
+  class?: string;
+  eager?: boolean;
+  credito?: boolean; // mostrar el pie con el crédito
+  ratio?: string; // p. ej. '4 / 5'
+  posicion?: string; // object-position
+}
+const { ref, alt, sizes = '100vw', class: cls, eager = false, credito = true, ratio, posicion } = Astro.props;
+const f = foto(ref);
+const visible = PREVIEW || Boolean(f.credito);
+const style = [ratio && `--ratio:${ratio}`, posicion && `--pos:${posicion}`].filter(Boolean).join(';');
+---
+{visible && (
+  <figure class:list={['foto', cls, { 'con-ratio': ratio }]} style={style || undefined}>
+    <img src={f.src} srcset={f.srcset} sizes={sizes} alt={alt}
+      loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
+    {credito && (
+      <figcaption class="credito-hover">
+        {f.credito ? `${t('foto.credito')}: ${f.credito}` : <span class="etiqueta-borrador">Crédito fotográfico pendiente</span>}
+      </figcaption>
+    )}
+  </figure>
+)}
+
+<style>
+  .foto { margin: 0; position: relative; }
+  .foto img { width: 100%; background: var(--carbon-2); }
+  .con-ratio img { aspect-ratio: var(--ratio); object-fit: cover; object-position: var(--pos, 50% 50%); }
+</style>

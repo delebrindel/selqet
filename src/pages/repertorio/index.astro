@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import Foto from '../../components/Foto.astro';
+import { obras } from '../../lib/contenido';
+const lista = await obras();
+---
+<Base title="Repertorio | Selqet" description="Obras de Selqet disponibles para programación en festivales y recintos.">
+  <section class="wrap cabeza">
+    <h1>Repertorio</h1>
+    <p class="bajada">Obras de Selqet disponibles para programación.</p>
+  </section>
+
+  <section class="wrap lista" aria-label="Obras">
+    {lista.map((o) => (
+      <article class="obra">
+        <a href={`/repertorio/${o.id}/`} class="obra-img" tabindex="-1" aria-hidden="true">
+          <Foto ref={o.data.portada.ref} alt="" sizes="(min-width: 900px) 55vw, 100vw" ratio="4 / 3" credito={false} />
+        </a>
+        <div class="obra-texto">
+          {o.data.estado === 'borrador' && <span class="etiqueta-borrador">Borrador</span>}
+          <h2><a href={`/repertorio/${o.id}/`}>{o.data.titulo}</a></h2>
+          <p class="meta">{o.data.fichaBreve.genero} <span aria-hidden="true">/</span> {o.data.fichaBreve.duracion}</p>
+          <p class="bajada">{o.data.descripcionCorta}</p>
+          <div class="botones"><a class="boton" href={`/repertorio/${o.id}/`}>Ver ficha de la obra</a></div>
+        </div>
+      </article>
+    ))}
+  </section>
+</Base>
+
+<style>
+  .lista { padding-bottom: var(--esp-seccion); display: grid; gap: var(--esp-seccion); }
+  .obra { display: grid; gap: var(--esp-bloque); align-items: center; border-top: 1px solid var(--linea); padding-top: var(--esp-bloque); }
+  @media (min-width: 900px) { .obra { grid-template-columns: 7fr 5fr; gap: 4rem; } }
+  .obra h2 { font-size: var(--s4); margin-bottom: .3em; }
+  .obra h2 a { text-decoration: none; }
+  .meta { color: var(--marfil-2); font-size: var(--s-1); }
+  .meta span { color: var(--cobre); margin-inline: .4rem; }
+</style>
