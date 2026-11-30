@@ -1,7 +1,7 @@
 estado: publicado
-anio: 2021
+anio: 2019
 mes: 12
-fecha: '10 de diciembre de 2021'
+fecha: '1 y 2 de marzo de 2019'
 titulo: Balkania en VISO Out Festival
 tipo: festival
 antecedente: true
@@ -11,6 +11,4 @@ texto: Balkania reúne a intérpretes de una etapa anterior del grupo, entre ell
 creditoOriginal: ''
 material:
   - { titulo: 'Balkania!', url: 'https://www.youtube.com/watch?v=Z5UULXBVT4A', autor: Selqet }
-  - { titulo: 'VISO Out Festival 2021', url: 'https://visooutfestival.com/viso-2021/' }
-notasBorrador:
-  - 'Falta el crédito original de la presentación.'
+  - { titulo: 'VISO Out Festival 2019', url: 'https://visooutfestival.com/viso-2019/' }
